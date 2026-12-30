@@ -1,0 +1,43 @@
+.DEFAULT_GOAL := help
+VENV := .venv
+PY := $(VENV)/bin/python
+PIP := $(VENV)/bin/pip
+
+.PHONY: help setup lint format test eda example-data clean freeze
+
+help:  ## Show this help
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
+		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
+
+setup:  ## Create venv and install deps + pre-commit
+	python3 -m venv $(VENV)
+	$(PIP) install --upgrade pip
+	$(PIP) install -e ".[dev]"
+	$(VENV)/bin/pre-commit install || true
+	@echo "✅ Environment ready. Activate with: source $(VENV)/bin/activate"
+
+lint:  ## Lint and check formatting
+	$(VENV)/bin/ruff check src tests
+	$(VENV)/bin/ruff format --check src tests
+
+format:  ## Auto-format and fix lint issues
+	$(VENV)/bin/ruff check --fix src tests
+	$(VENV)/bin/ruff format src tests
+
+test:  ## Run the test suite
+	$(VENV)/bin/pytest
+
+eda:  ## Launch Jupyter Lab
+	$(VENV)/bin/jupyter lab
+
+example-data:  ## Generate the synthetic example dataset into data/raw/
+	$(VENV)/bin/python -m {{ cookiecutter.package_name }}.data.make_dataset
+
+clean:  ## Remove caches and interim artifacts
+	rm -rf .pytest_cache .ruff_cache .mypy_cache htmlcov .coverage
+	find . -type d -name __pycache__ -exec rm -rf {} +
+	find . -type d -name .ipynb_checkpoints -exec rm -rf {} +
+	@echo "🧹 Cleaned caches. (data/interim and data/processed left untouched.)"
+
+freeze:  ## Snapshot exact installed versions
+	$(PIP) freeze > requirements.lock.txt

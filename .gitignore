@@ -1,0 +1,10 @@
+# Generator-repo housekeeping. (The generated project ships its own .gitignore
+# under {{ cookiecutter.repo_name }}/.)
+.DS_Store
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Local test renders — never commit generated output back into the template
+/output/
+/_render_test/

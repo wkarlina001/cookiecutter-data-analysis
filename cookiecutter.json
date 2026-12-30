@@ -1,0 +1,26 @@
+{
+  "project_name": "My Analysis Project",
+  "repo_name": "{{ cookiecutter.project_name.lower().replace(' ', '-').replace('_', '-') }}",
+  "package_name": "{{ cookiecutter.project_name.lower().replace(' ', '_').replace('-', '_') }}",
+  "author_name": "Your Name",
+  "author_email": "you@example.com",
+  "description": "Data analysis and modelling project",
+  "python_version": ["3.11", "3.10", "3.12", "3.13"],
+  "include_xgboost_lightgbm": ["yes", "no"],
+  "include_mlflow": ["no", "yes"],
+  "include_pytorch": ["no", "yes"],
+  "init_git_repo": ["yes", "no"],
+  "__prompts__": {
+    "project_name": "Human-readable project name",
+    "repo_name": "Folder name for the generated project",
+    "package_name": "Importable Python package name (snake_case)",
+    "author_name": "Your name",
+    "author_email": "Your email",
+    "description": "One-line project description",
+    "python_version": "Target Python version",
+    "include_xgboost_lightgbm": "Include XGBoost + LightGBM?",
+    "include_mlflow": "Include MLflow experiment tracking?",
+    "include_pytorch": "Include PyTorch (deep learning)?",
+    "init_git_repo": "Initialize a git repo and make the first commit?"
+  }
+}
