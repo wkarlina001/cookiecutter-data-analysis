@@ -75,21 +75,35 @@ tests/          pytest tests mirroring src/ layout.
 6. **Evaluate** on a held-out set only once, at the end. Report with uncertainty.
 7. **Communicate** — `/report` turns findings into a stakeholder-ready summary.
 
+{% if cookiecutter.project_type == "both" -%}
 ## Two Tracks
 
 This template supports both kinds of work. Pick per task; they share structure, config, palette, and reporting.
 
 - **Analysis / insight** — understand and explain: trends, segments, drivers, "is this real?". Tools in `{{ cookiecutter.package_name }}.analysis` + `visualization.trends`. Agent: `trend-analyst`. Commands: `/trends`, `/segment`, `/insight`.
 - **Modelling / prediction** — predict an outcome. Tools in `{{ cookiecutter.package_name }}.models` + `visualization.model`. Agents: `feature-engineer`, `model-builder`. Commands: `/new-experiment`.
+{%- elif cookiecutter.project_type == "analysis" -%}
+## Focus: Analysis / Insight
+
+This project is trimmed to the analysis track — understand and explain data: trends, segments, drivers, significance. Tools in `{{ cookiecutter.package_name }}.analysis` + `visualization.trends`. Agent: `trend-analyst`. Commands: `/trends`, `/segment`, `/insight`.
+{%- else -%}
+## Focus: Modelling / Prediction
+
+This project is trimmed to the modelling track — predict an outcome. Tools in `{{ cookiecutter.package_name }}.models` + `visualization.model`. Agents: `feature-engineer`, `model-builder`. Commands: `/new-experiment`.
+{%- endif %}
 
 ## Specialized Agents
 
 Delegate focused work to these subagents (in `.claude/agents/`):
 
 - **data-explorer** — profiling, EDA, data-quality checks.
+{% if cookiecutter.project_type != "modelling" -%}
 - **trend-analyst** — trends, segmentation, cohorts, significance testing (insight work).
+{% endif -%}
+{% if cookiecutter.project_type != "analysis" -%}
 - **feature-engineer** — designing/implementing feature transforms with leakage checks.
 - **model-builder** — training, tuning, validation, experiment design.
+{% endif -%}
 - **report-writer** — turning results into clear written analysis for stakeholders.
 
 ## Slash Commands
@@ -97,25 +111,32 @@ Delegate focused work to these subagents (in `.claude/agents/`):
 - `/init-project` — scaffold a fresh project from this template (rename package, set metadata).
 - `/eda <dataset>` — structured exploratory data analysis.
 - `/data-quality <dataset>` — run a data-quality audit.
+{% if cookiecutter.project_type != "modelling" -%}
 - `/trends <dataset>` — trends over time (growth, seasonality, decomposition).
 - `/segment <dataset>` — break a metric down by segment; find what drives a change.
 - `/insight <dataset>` — test whether a difference/relationship is statistically real.
+{% endif -%}
+{% if cookiecutter.project_type != "analysis" -%}
 - `/new-experiment <name>` — create a tracked modelling experiment entry.
+{% endif -%}
 - `/report` — draft a stakeholder report from current findings.
 
 ## Built-in Helpers (use these, don't reinvent)
-
+{% if cookiecutter.project_type != "modelling" %}
 **Analysis / insight:**
 - **Trends** — `{{ cookiecutter.package_name }}.analysis.trends`: `to_timeseries`, `rolling`, `period_over_period`, `growth_rate`, `cagr`, `decompose` (trend/seasonal/resid). Plot with `visualization.trends`.
 - **Segments & drivers** — `{{ cookiecutter.package_name }}.analysis.segments`: `segment_summary` (share + index vs average), `cohort_retention`, `top_movers` (contribution to a change, sums to 100%).
 - **Significance** — `{{ cookiecutter.package_name }}.analysis.stats`: `compare_groups` (auto t-test/Mann-Whitney/chi-square + effect size), `mean_ci`, `proportion_ci`, `correlation_ci`. Every insight should carry uncertainty.
 - Example data: `make example-timeseries` (daily signups with trend + seasonality).
-
+{% endif %}{% if cookiecutter.project_type != "analysis" %}
 **Modelling / prediction:**
 - **Fast sanity check** — `{{ cookiecutter.package_name }}.models.validate.quick_check(X, y)` runs a leakage-safe baseline-vs-model under the right CV and returns metrics with uncertainty. Use it to confirm there's signal *before* investing in heavy modelling.
 - **Leakage detection** — `validate.sniff_leakage(X, y)` flags any feature that predicts the target suspiciously well on its own. Run it whenever results look too good.
 - **Drift** — `validate.check_drift(train, test)` (KS / PSI per column).
-- **EDA plots** — `{{ cookiecutter.package_name }}.visualization.eda` (missingness, distributions, categorical counts, correlation, target relationships). **Model plots** — `visualization.model` (ROC/PR, confusion, calibration, residuals, feature importance). All colorblind-safe and auto-saved to `reports/figures/` via `save=`.
+- **Model plots** — `{{ cookiecutter.package_name }}.visualization.model` (ROC/PR, confusion, calibration, residuals, feature importance).
+{% endif %}
+**Both tracks:**
+- **EDA plots** — `{{ cookiecutter.package_name }}.visualization.eda` (missingness, distributions, categorical counts, correlation, target relationships). Colorblind-safe, auto-saved to `reports/figures/` via `save=`.
 - **Automated profile** — `make profile DATA=<file>` for a one-shot HTML EDA report.
 - **Data contracts** — declare expectations in `{{ cookiecutter.package_name }}.validation.schema` (pandera); validate on load so bad data fails fast.
 

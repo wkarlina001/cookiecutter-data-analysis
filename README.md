@@ -27,6 +27,7 @@ You'll be prompted for:
 | `package_name` | `customer_churn` | Import name (auto-derived, editable) |
 | `author_name` / `author_email` | | Written into `pyproject.toml` |
 | `description` | | One-liner |
+| `project_type` | `both` | `both`, `analysis` (trends/insights only), or `modelling` (prediction only) — trims the project to that track |
 | `python_version` | `3.11` | Sets `requires-python`, ruff, mypy |
 | `include_xgboost_lightgbm` | `yes`/`no` | Gradient-boosting deps |
 | `include_mlflow` | `no`/`yes` | Experiment tracking |

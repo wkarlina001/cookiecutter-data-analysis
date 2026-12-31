@@ -2,12 +2,15 @@
 
 ## Start here
 
-Two runnable demos, one per track — both generate their own synthetic data on first run:
-
+Runnable demos that generate their own synthetic data on first run:
+{% if cookiecutter.project_type != "analysis" %}
 - **`1.0-example-eda.ipynb`** (modelling) — load → profile → target balance → leakage
   watchlist → baseline-vs-model on a churn dataset.
+{%- endif %}
+{%- if cookiecutter.project_type != "modelling" %}
 - **`2.0-trends-and-insights.ipynb`** (analysis) — trend over time → seasonality
   decomposition → segments & drivers → significance testing on a daily-signups dataset.
+{%- endif %}
 
 Once you have real data, replace them.
 
