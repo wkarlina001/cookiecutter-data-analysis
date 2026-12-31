@@ -37,6 +37,13 @@ You'll be prompted for:
 The template substitutes every placeholder, optionally initializes git, and prints
 next steps. No manual copy-paste or renaming.
 
+## See it in action
+
+Browse [**`examples/`**](examples/) for real output from generated projects — no need
+to run anything:
+- [`examples/churn-modelling/`](examples/churn-modelling/) — EDA → leakage check → baseline-vs-model
+- [`examples/signups-analysis/`](examples/signups-analysis/) — trends → segments → significance
+
 ## What's in the generated project
 
 - **`CLAUDE.md` / `AGENTS.md`** — golden rules, modelling workflow, conventions.
