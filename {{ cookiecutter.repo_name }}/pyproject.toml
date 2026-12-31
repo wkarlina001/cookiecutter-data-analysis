@@ -42,7 +42,12 @@ dev = [
     "pytest-cov>=5.0",
     "pre-commit>=3.0",
     "mypy>=1.8",
+    "nbstripout>=0.7",
 ]
+# Automated EDA profiling report (`make profile`):
+viz = ["ydata-profiling>=4.6"]
+# Data-contract validation (pandera schemas):
+validate = ["pandera>=0.20"]
 
 [build-system]
 requires = ["setuptools>=68"]

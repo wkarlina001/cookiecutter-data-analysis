@@ -31,11 +31,14 @@ Guidance for Claude Code when working in this repository. This is a **reusable t
 Project uses a Python virtual environment. Prefer the `Makefile` targets:
 
 ```bash
-make setup        # create venv + install deps (incl. dev + pre-commit)
+make setup        # create venv + install deps (dev + validate) + pre-commit
 make lint         # ruff + format check
 make format       # auto-format (ruff)
 make test         # pytest
+make check        # fast gate: lint + test (+ data contracts) — run before committing
 make eda          # launch Jupyter Lab
+make profile DATA=example.csv   # automated EDA HTML report (needs .[viz])
+make example-data # (re)generate the synthetic example dataset
 make clean        # remove caches / interim artifacts
 ```
 
@@ -88,6 +91,15 @@ Delegate focused work to these subagents (in `.claude/agents/`):
 - `/new-experiment <name>` — create a tracked experiment entry.
 - `/data-quality <dataset>` — run a data-quality audit.
 - `/report` — draft a stakeholder report from current findings.
+
+## Built-in Helpers (use these, don't reinvent)
+
+- **Fast sanity check** — `{{ cookiecutter.package_name }}.models.validate.quick_check(X, y)` runs a leakage-safe baseline-vs-model under the right CV and returns metrics with uncertainty. Use it to confirm there's signal *before* investing in heavy modelling.
+- **Leakage detection** — `validate.sniff_leakage(X, y)` flags any feature that predicts the target suspiciously well on its own. Run it whenever results look too good.
+- **Drift** — `validate.check_drift(train, test)` (KS / PSI per column).
+- **EDA plots** — `{{ cookiecutter.package_name }}.visualization.eda` (missingness, distributions, categorical counts, correlation, target relationships). **Model plots** — `visualization.model` (ROC/PR, confusion, calibration, residuals, feature importance). All colorblind-safe and auto-saved to `reports/figures/` via `save=`.
+- **Automated profile** — `make profile DATA=<file>` for a one-shot HTML EDA report.
+- **Data contracts** — declare expectations in `{{ cookiecutter.package_name }}.validation.schema` (pandera); validate on load so bad data fails fast.
 
 ## Gotchas / Anti-patterns to Avoid
 

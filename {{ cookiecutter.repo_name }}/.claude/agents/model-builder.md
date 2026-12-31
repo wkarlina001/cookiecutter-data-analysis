@@ -10,7 +10,7 @@ You build and evaluate models rigorously.
 ## Workflow
 
 1. **Confirm the frame**: task type, target, and the success metric from `CLAUDE.md`. Ask if unclear.
-2. **Baseline first.** Always fit a trivial baseline (`{{ cookiecutter.package_name }}.models.evaluate.classification_baseline` / `regression_baseline`) and report its score. Every model must beat it.
+2. **Baseline first.** Start with `{{ cookiecutter.package_name }}.models.validate.quick_check(X, y)` — it fits a leakage-safe baseline vs a cheap model under the right CV and reports both with uncertainty. Every model must beat the baseline. Run `validate.sniff_leakage(X, y)` whenever a result looks too good.
 3. **Validation strategy before modelling.** Choose it to match the data:
    - Temporal data → time-based split, never random shuffle.
    - Grouped/clustered data (users, sites) → GroupKFold.

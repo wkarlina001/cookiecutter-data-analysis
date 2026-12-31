@@ -2,19 +2,21 @@
 VENV := .venv
 PY := $(VENV)/bin/python
 PIP := $(VENV)/bin/pip
+DATA ?= example.csv
 
-.PHONY: help setup lint format test eda example-data clean freeze
+.PHONY: help setup lint format test check eda profile example-data clean freeze
 
 help:  ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
 
-setup:  ## Create venv and install deps + pre-commit
+setup:  ## Create venv and install deps + pre-commit (add viz with: pip install -e ".[viz]")
 	python3 -m venv $(VENV)
 	$(PIP) install --upgrade pip
-	$(PIP) install -e ".[dev]"
+	$(PIP) install -e ".[dev,validate]"
 	$(VENV)/bin/pre-commit install || true
 	@echo "✅ Environment ready. Activate with: source $(VENV)/bin/activate"
+	@echo "   For the automated profiling report: $(PIP) install -e \".[viz]\""
 
 lint:  ## Lint and check formatting
 	$(VENV)/bin/ruff check src tests
@@ -27,8 +29,13 @@ format:  ## Auto-format and fix lint issues
 test:  ## Run the test suite
 	$(VENV)/bin/pytest
 
+check: lint test  ## Fast gate: lint + tests (+ data contracts if pandera installed)
+
 eda:  ## Launch Jupyter Lab
 	$(VENV)/bin/jupyter lab
+
+profile:  ## Automated EDA HTML report (needs .[viz]): make profile DATA=example.csv
+	$(VENV)/bin/python -m {{ cookiecutter.package_name }}.data.profile $(DATA)
 
 example-data:  ## Generate the synthetic example dataset into data/raw/
 	$(VENV)/bin/python -m {{ cookiecutter.package_name }}.data.make_dataset
