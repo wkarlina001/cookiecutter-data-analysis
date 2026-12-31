@@ -142,8 +142,12 @@ def check_drift(train: pd.DataFrame, test: pd.DataFrame, *, psi_warn: float = 0.
 
     rows = []
     for col in [c for c in train.columns if c in test.columns]:
-        if pd.api.types.is_numeric_dtype(train[col]):
-            stat = float(ks_2samp(train[col].dropna(), test[col].dropna()).statistic)
+        is_dt = pd.api.types.is_datetime64_any_dtype(train[col])
+        if pd.api.types.is_numeric_dtype(train[col]) or is_dt:
+            # Datetimes compare on their underlying int64 (nanoseconds).
+            a = train[col].dropna().astype("int64") if is_dt else train[col].dropna()
+            b = test[col].dropna().astype("int64") if is_dt else test[col].dropna()
+            stat = float(ks_2samp(a, b).statistic)
             rows.append({"column": col, "metric": "ks", "value": stat, "drift": stat > 0.1})
         else:
             a = train[col].value_counts(normalize=True)
