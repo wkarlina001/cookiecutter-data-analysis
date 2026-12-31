@@ -11,7 +11,9 @@ table, and the `quick_check` output inline.
 3. **Target balance** and **numeric distributions**.
 4. **Leakage watchlist** — flag id / date / post-outcome columns.
 5. **Baseline vs model** — a leakage-safe `Pipeline` scored against a dummy baseline
-   with cross-validated uncertainty (ROC-AUC **0.81 ± 0.02** vs baseline 0.50).
+   with cross-validated uncertainty (ROC-AUC **0.81 ± 0.01** vs baseline 0.50).
+6. **Experiment tracking** — logs params, CV scores, and the model to MLflow (via
+   `tracking.start_run` + `save_model(track=True)`); a no-op if MLflow isn't installed.
 
 ## Figures
 

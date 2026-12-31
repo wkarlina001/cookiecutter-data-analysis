@@ -100,13 +100,21 @@ def log_figure(fig, filename: str) -> None:
 
 
 def log_model(model, name: str = "model") -> None:
-    """Log a fitted scikit-learn model to the active run (no-op without MLflow)."""
+    """Log a fitted scikit-learn model to the active run (no-op without MLflow).
+
+    Uses cloudpickle to sidestep MLflow 3.x's skops serializer (which rejects
+    common sklearn/numpy types), and supports both the new ``name`` and the
+    legacy ``artifact_path`` argument.
+    """
     if not _mlflow:
         return
     try:
         import mlflow.sklearn
 
-        mlflow.sklearn.log_model(model, name)
+        try:
+            mlflow.sklearn.log_model(model, name=name, serialization_format="cloudpickle")
+        except TypeError:  # older MLflow uses artifact_path
+            mlflow.sklearn.log_model(model, artifact_path=name, serialization_format="cloudpickle")
     except Exception as exc:  # noqa: BLE001 -- never let logging crash a training run
         logger.warning("Could not log model '%s': %s", name, exc)
 
