@@ -10,6 +10,26 @@ cp .env.example .env  # then fill in any credentials
 make eda              # launch Jupyter Lab to start exploring
 ```
 
+## How to actually use this
+
+**The main thing you do is open a notebook and write code. Everything else is optional.**
+
+1. Run `make setup` once, then `make eda` to launch Jupyter.
+2. Open the starter notebook — {% if cookiecutter.project_type == "analysis" %}`notebooks/2.0-trends-and-insights.ipynb`{% elif cookiecutter.project_type == "modelling" %}`notebooks/1.0-example-eda.ipynb`{% else %}`notebooks/1.0-example-eda.ipynb` (modelling) or `notebooks/2.0-trends-and-insights.ipynb` (analysis){% endif %}. It runs end-to-end on built-in demo data so you can see the whole workflow.
+3. Swap in your own data: drop a file in `data/raw/`, then adapt the notebook.
+
+That's the core loop. The reusable code lives in `src/{{ cookiecutter.package_name }}/` — **import it in your notebooks** (data loading, plots, {% if cookiecutter.project_type != "modelling" %}trends, stats{% else %}validation, models{% endif %}) instead of rewriting it.
+
+### Optional helpers — use them or ignore them
+
+- **Slash commands** — type these *to Claude Code* to have it do a chore for you: {% if cookiecutter.project_type != "modelling" %}`/trends`, `/segment`, `/insight`, {% endif %}`/eda`, `/report`{% if cookiecutter.project_type != "analysis" %}, `/new-experiment`{% endif %}. You never *have* to use them — they just save you typing a request.
+- **Agents** — specialist assistants Claude can delegate to (`data-explorer`{% if cookiecutter.project_type != "modelling" %}, `trend-analyst`{% endif %}{% if cookiecutter.project_type != "analysis" %}, `model-builder`{% endif %}, `report-writer`).
+{%- if cookiecutter.project_type != "analysis" %}
+- **Experiment tracking (MLflow)** — only if you're comparing lots of model versions. Most work doesn't need it; skip it until you do.
+{%- endif %}
+
+> Rule of thumb: if you're not sure whether you need one of the optional helpers, you don't. Start with the notebook.
+
 ## Project Structure
 
 ```
