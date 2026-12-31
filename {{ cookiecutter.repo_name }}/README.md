@@ -1,5 +1,12 @@
 # {{ cookiecutter.project_name }}
 
+{% if cookiecutter.github_username -%}
+[![CI](https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.repo_name }}/actions/workflows/ci.yml/badge.svg)](https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.repo_name }}/actions/workflows/ci.yml)
+{% else -%}
+<!-- CI badge: once this repo is on GitHub, replace USERNAME and uncomment:
+[![CI](https://github.com/USERNAME/{{ cookiecutter.repo_name }}/actions/workflows/ci.yml/badge.svg)](https://github.com/USERNAME/{{ cookiecutter.repo_name }}/actions/workflows/ci.yml)
+-->
+{% endif %}
 {{ cookiecutter.description }}
 
 ## Quickstart

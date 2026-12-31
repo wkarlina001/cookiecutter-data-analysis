@@ -26,6 +26,7 @@ You'll be prompted for:
 | `repo_name` | `customer-churn` | Folder name (auto-derived, editable) |
 | `package_name` | `customer_churn` | Import name (auto-derived, editable) |
 | `author_name` / `author_email` | | Written into `pyproject.toml` |
+| `github_username` | `wkarlina001` | Optional — bakes a working CI badge into the README (blank = skip) |
 | `description` | | One-liner |
 | `project_type` | `both` | `both`, `analysis` (trends/insights only), or `modelling` (prediction only) — trims the project to that track |
 | `python_version` | `3.11` | Sets `requires-python`, ruff, mypy |
