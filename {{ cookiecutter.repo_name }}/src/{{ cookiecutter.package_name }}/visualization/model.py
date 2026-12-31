@@ -1,7 +1,7 @@
 """Model-evaluation plots. Each optionally saves to reports/figures/ via `save=`.
 
-    from {{ cookiecutter.package_name }}.visualization import model as mviz
-    mviz.plot_roc(y_test, y_proba, save="roc")
+from {{ cookiecutter.package_name }}.visualization import model as mviz
+mviz.plot_roc(y_test, y_proba, save="roc")
 """
 
 from __future__ import annotations
@@ -44,7 +44,13 @@ def plot_confusion(y_true, y_pred, labels=None, normalize=None, save: str | None
 
     fig, ax = plt.subplots(figsize=(5, 5))
     ConfusionMatrixDisplay.from_predictions(
-        y_true, y_pred, labels=labels, normalize=normalize, cmap=SEQUENTIAL_CMAP, ax=ax, colorbar=False
+        y_true,
+        y_pred,
+        labels=labels,
+        normalize=normalize,
+        cmap=SEQUENTIAL_CMAP,
+        ax=ax,
+        colorbar=False,
     )
     ax.set_title("Confusion matrix")
     _maybe_save(save)

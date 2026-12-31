@@ -51,6 +51,7 @@ to run anything:
 - **`.claude/commands/`** — `/eda`, `/data-quality`, `/new-experiment`, `/report`, `/init-project`.
 - **`.claude/settings.json`** — permission allowlist; **denies editing `data/raw/` and reading `.env`**.
 - **`.mcp.json`** — MCP servers (filesystem on; postgres/sqlite/fetch examples ready to enable).
+- **CI** — `.github/workflows/ci.yml` runs `ruff` + `pytest` on every push (GitHub Actions).
 - **`src/<package>/`** — working helpers: config/paths/seeds, data loaders, leakage-safe feature pipeline, baseline-aware evaluation, model persistence with metadata, plotting.
 - **Runnable starter** — `notebooks/1.0-example-eda.ipynb` + a seeded synthetic-data generator (`make example-data`), so a fresh project runs load → EDA → baseline-vs-model out of the box (no data to download).
 - Cookiecutter-data-science-style layout (`data/`, `models/`, `reports/`, `notebooks/`, `references/`, `tests/`) with `pyproject.toml`, `Makefile`, `.gitignore`, `.env.example`.

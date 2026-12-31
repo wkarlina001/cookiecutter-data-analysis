@@ -45,10 +45,12 @@ def test_top_movers_contribution_sums_100():
 
 def test_compare_groups_detects_real_difference():
     rng = np.random.default_rng(0)
-    df = pd.DataFrame({
-        "value": np.concatenate([rng.normal(10, 2, 300), rng.normal(13, 2, 300)]),
-        "group": ["a"] * 300 + ["b"] * 300,
-    })
+    df = pd.DataFrame(
+        {
+            "value": np.concatenate([rng.normal(10, 2, 300), rng.normal(13, 2, 300)]),
+            "group": ["a"] * 300 + ["b"] * 300,
+        }
+    )
     res = stats.compare_groups(df, "value", "group")
     assert res.loc[0, "test"] == "welch_t"
     assert bool(res.loc[0, "significant"]) is True

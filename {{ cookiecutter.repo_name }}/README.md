@@ -28,6 +28,8 @@ That's the core loop. The reusable code lives in `src/{{ cookiecutter.package_na
 - **Experiment tracking (MLflow)** — only if you're comparing lots of model versions. Most work doesn't need it; skip it until you do.
 {%- endif %}
 
+- **CI** — `.github/workflows/ci.yml` automatically runs `ruff` (lint) + `pytest` on every push to GitHub, so you find out immediately if a change breaks something. Nothing to set up; it runs once the repo is on GitHub.
+
 > Rule of thumb: if you're not sure whether you need one of the optional helpers, you don't. Start with the notebook.
 
 ## Project Structure
@@ -40,6 +42,7 @@ That's the core loop. The reusable code lives in `src/{{ cookiecutter.package_na
 ├── pyproject.toml        # Dependencies & tool config
 ├── .env.example          # Template for secrets/config (copy to .env)
 ├── .claude/              # Claude Code config: agents, commands, settings
+├── .github/workflows/    # CI: lint + tests run on every push
 ├── .mcp.json             # MCP server configuration
 ├── data/
 │   ├── raw/              # Immutable original data (gitignored)

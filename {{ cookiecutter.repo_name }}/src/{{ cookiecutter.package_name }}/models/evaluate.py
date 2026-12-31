@@ -35,9 +35,7 @@ def cv_report(estimator, X, y, scoring: str, cv=5) -> dict[str, float]:
     return result
 
 
-def compare_to_baseline(
-    model, baseline, X, y, scoring: str, cv=5
-) -> pd.DataFrame:
+def compare_to_baseline(model, baseline, X, y, scoring: str, cv=5) -> pd.DataFrame:
     """Return a tidy comparison of a model vs a baseline under the same CV."""
     rows = []
     for name, est in [("baseline", baseline), ("model", model)]:

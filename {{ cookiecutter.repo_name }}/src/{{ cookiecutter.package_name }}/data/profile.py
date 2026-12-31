@@ -27,8 +27,7 @@ def profile(df: pd.DataFrame, name: str, minimal: bool = True) -> Path:
         from ydata_profiling import ProfileReport
     except ImportError as exc:  # pragma: no cover
         raise ImportError(
-            "ydata-profiling is not installed. Install the viz extra:\n"
-            '    pip install -e ".[viz]"'
+            'ydata-profiling is not installed. Install the viz extra:\n    pip install -e ".[viz]"'
         ) from exc
 
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)

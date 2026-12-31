@@ -16,10 +16,8 @@ from __future__ import annotations
 import pandas as pd
 
 try:
-    import pandera.pandas as pa
     from pandera.pandas import Check, Column, DataFrameSchema
 except ImportError:  # pragma: no cover  -- older pandera
-    import pandera as pa
     from pandera import Check, Column, DataFrameSchema
 
 
@@ -38,7 +36,7 @@ EXAMPLE_SCHEMA = DataFrameSchema(
         "num_support_tickets": Column(int, Check.ge(0)),
         "churned": Column(int, Check.isin([0, 1])),
     },
-    strict=False,   # allow extra columns
+    strict=False,  # allow extra columns
     coerce=True,
 )
 

@@ -24,8 +24,14 @@ def plot_trend(series: pd.Series, rolling: int | None = None, band=None, save: s
     """Line chart of a time series, with an optional rolling overlay, an optional
     (lo, hi) confidence band, and an emphasized final point."""
     fig, ax = plt.subplots(figsize=(10, 4))
-    ax.plot(series.index, series.values, color=CATEGORICAL[0], linewidth=1.4,
-            alpha=0.5 if rolling else 1.0, label="actual")
+    ax.plot(
+        series.index,
+        series.values,
+        color=CATEGORICAL[0],
+        linewidth=1.4,
+        alpha=0.5 if rolling else 1.0,
+        label="actual",
+    )
     if rolling:
         sm = series.rolling(rolling, min_periods=max(1, rolling // 2)).mean()
         ax.plot(sm.index, sm.values, color=CATEGORICAL[0], linewidth=2.2, label=f"{rolling}-pt avg")
@@ -33,8 +39,14 @@ def plot_trend(series: pd.Series, rolling: int | None = None, band=None, save: s
         lo, hi = band
         ax.fill_between(series.index, lo, hi, color=CATEGORICAL[0], alpha=0.15, label="band")
     ax.scatter([series.index[-1]], [series.iloc[-1]], color=CATEGORICAL[0], zorder=5, s=28)
-    ax.annotate(f"{series.iloc[-1]:,.0f}", (series.index[-1], series.iloc[-1]),
-                textcoords="offset points", xytext=(6, 0), fontsize=9, va="center")
+    ax.annotate(
+        f"{series.iloc[-1]:,.0f}",
+        (series.index[-1], series.iloc[-1]),
+        textcoords="offset points",
+        xytext=(6, 0),
+        fontsize=9,
+        va="center",
+    )
     ax.legend(frameon=False, fontsize=9)
     ax.set_title("Trend")
     _maybe_save(save)
@@ -65,10 +77,15 @@ def plot_small_multiples(df_wide: pd.DataFrame, save: str | None = None, sharey:
     nrow = int(np.ceil(len(cols) / ncol))
     fig, axes = plt.subplots(nrow, ncol, figsize=(4 * ncol, 2.6 * nrow), sharey=sharey)
     axes = np.atleast_1d(axes).ravel()
-    for i, (ax, col) in enumerate(zip(axes, cols)):
-        ax.plot(df_wide.index, df_wide[col].values, color=CATEGORICAL[i % len(CATEGORICAL)], linewidth=1.6)
+    for i, (ax, col) in enumerate(zip(axes, cols, strict=False)):
+        ax.plot(
+            df_wide.index,
+            df_wide[col].values,
+            color=CATEGORICAL[i % len(CATEGORICAL)],
+            linewidth=1.6,
+        )
         ax.set_title(str(col), fontsize=10)
-    for ax in axes[len(cols):]:
+    for ax in axes[len(cols) :]:
         ax.axis("off")
     _maybe_save(save)
     return fig

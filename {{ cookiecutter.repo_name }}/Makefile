@@ -18,9 +18,8 @@ setup:  ## Create venv and install deps + pre-commit (add viz with: pip install 
 	@echo "✅ Environment ready. Activate with: source $(VENV)/bin/activate"
 	@echo "   For the automated profiling report: $(PIP) install -e \".[viz]\""
 
-lint:  ## Lint and check formatting
+lint:  ## Lint (ruff check). Formatting: `make format` or the pre-commit hook.
 	$(VENV)/bin/ruff check src tests
-	$(VENV)/bin/ruff format --check src tests
 
 format:  ## Auto-format and fix lint issues
 	$(VENV)/bin/ruff check --fix src tests

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +30,7 @@ def save_model(model: Any, name: str, metadata: dict | None = None, track: bool 
 
     meta = {
         "name": name,
-        "saved_at": datetime.now(timezone.utc).isoformat(),
+        "saved_at": datetime.now(UTC).isoformat(),
         **(metadata or {}),
     }
     meta_path = MODELS_DIR / f"{name}.json"
@@ -41,12 +41,19 @@ def save_model(model: Any, name: str, metadata: dict | None = None, track: bool 
         from {{ cookiecutter.package_name }}.models import tracking
 
         if tracking.is_enabled() and tracking.active_run() is None:
-            logger.warning("save_model(track=True) but no active MLflow run; "
-                           "wrap the call in tracking.start_run(...).")
+            logger.warning(
+                "save_model(track=True) but no active MLflow run; "
+                "wrap the call in tracking.start_run(...)."
+            )
         else:
             tracking.log_model(model, name)
-            tracking.log_params({k: v for k, v in (metadata or {}).items()
-                                 if isinstance(v, (str, int, float, bool))})
+            tracking.log_params(
+                {
+                    k: v
+                    for k, v in (metadata or {}).items()
+                    if isinstance(v, str | int | float | bool)
+                }
+            )
             tracking.log_artifact(meta_path)
     return model_path
 

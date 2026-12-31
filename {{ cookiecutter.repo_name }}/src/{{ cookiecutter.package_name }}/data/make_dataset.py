@@ -64,9 +64,8 @@ def generate(n: int = 2000, seed: int = SEED) -> pd.DataFrame:
     df = pd.DataFrame(
         {
             "customer_id": [f"C{idx:05d}" for idx in range(n)],
-            "signup_date": pd.Timestamp("2021-01-01") + pd.to_timedelta(
-                rng.integers(0, 1000, size=n), unit="D"
-            ),
+            "signup_date": pd.Timestamp("2021-01-01")
+            + pd.to_timedelta(rng.integers(0, 1000, size=n), unit="D"),
             "contract_type": contract,
             "payment_method": payment,
             "region": region,
@@ -121,7 +120,7 @@ def generate_timeseries(days: int = 730, seed: int = SEED) -> pd.DataFrame:
     base = {"organic": 120, "paid": 80, "referral": 40}
     rows = []
     for i, date in enumerate(dates):
-        trend = 1 + 0.0009 * i                      # slow growth
+        trend = 1 + 0.0009 * i  # slow growth
         weekly = 0.8 if date.dayofweek >= 5 else 1.08  # weekend dip
         campaign = 1.25 if i >= days * 0.6 else 1.0  # step-change event
         for ch in channels:
@@ -130,12 +129,21 @@ def generate_timeseries(days: int = 730, seed: int = SEED) -> pd.DataFrame:
                 mean = base[ch] * trend * weekly * campaign * reg
                 signups = int(max(0, rng.normal(mean, mean * 0.12)))
                 revenue = round(signups * rng.normal(32, 4), 2)
-                rows.append({"date": date, "channel": ch, "region": region,
-                             "signups": signups, "revenue": revenue})
+                rows.append(
+                    {
+                        "date": date,
+                        "channel": ch,
+                        "region": region,
+                        "signups": signups,
+                        "revenue": revenue,
+                    }
+                )
     return pd.DataFrame(rows)
 
 
-def write_timeseries_example(filename: str = TS_FILENAME, days: int = 730, seed: int = SEED) -> Path:
+def write_timeseries_example(
+    filename: str = TS_FILENAME, days: int = 730, seed: int = SEED
+) -> Path:
     """Generate the time-series example and write it to data/raw/."""
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     df = generate_timeseries(days=days, seed=seed)

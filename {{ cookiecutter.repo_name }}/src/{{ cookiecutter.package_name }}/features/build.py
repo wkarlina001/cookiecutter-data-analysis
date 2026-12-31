@@ -45,9 +45,7 @@ def make_preprocessor(
     )
 
 
-def infer_column_types(
-    df: pd.DataFrame, target: str | None = None
-) -> tuple[list[str], list[str]]:
+def infer_column_types(df: pd.DataFrame, target: str | None = None) -> tuple[list[str], list[str]]:
     """Best-effort split of columns into (numeric, categorical), excluding target."""
     cols = [c for c in df.columns if c != target]
     numeric = df[cols].select_dtypes(include="number").columns.tolist()

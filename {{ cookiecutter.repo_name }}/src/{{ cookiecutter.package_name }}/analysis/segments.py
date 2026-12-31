@@ -1,8 +1,8 @@
 """Segments, cohorts, and contribution ('what drove the change?').
 
-    from {{ cookiecutter.package_name }}.analysis import segments
-    segments.segment_summary(df, by="channel", value="revenue")
-    segments.top_movers(this_month, last_month)
+from {{ cookiecutter.package_name }}.analysis import segments
+segments.segment_summary(df, by="channel", value="revenue")
+segments.top_movers(this_month, last_month)
 """
 
 from __future__ import annotations
@@ -38,7 +38,9 @@ def top_movers(current: pd.Series, previous: pd.Series, k: int = 10) -> pd.DataF
     return out.reindex(out["delta"].abs().sort_values(ascending=False).index).head(k)
 
 
-def cohort_retention(df: pd.DataFrame, id_col: str, date_col: str, period: str = "M") -> pd.DataFrame:
+def cohort_retention(
+    df: pd.DataFrame, id_col: str, date_col: str, period: str = "M"
+) -> pd.DataFrame:
     """Retention matrix: % of each cohort still active N periods after acquisition.
 
     Rows = acquisition cohort, columns = periods since acquisition, values = % retained.

@@ -60,7 +60,9 @@ def _cohens_d(a, b) -> float:
     return float((np.mean(a) - np.mean(b)) / pooled) if pooled else float("nan")
 
 
-def compare_groups(df: pd.DataFrame, value: str, group: str, confidence: float = 0.95) -> pd.DataFrame:
+def compare_groups(
+    df: pd.DataFrame, value: str, group: str, confidence: float = 0.95
+) -> pd.DataFrame:
     """Compare `value` across `group` and return a one-row verdict.
 
     Auto-selects the test:
@@ -81,26 +83,47 @@ def compare_groups(df: pd.DataFrame, value: str, group: str, confidence: float =
         se = np.sqrt(np.var(a, ddof=1) / len(a) + np.var(b, ddof=1) / len(b))
         dof = len(a) + len(b) - 2
         h = se * _ss.t.ppf((1 + confidence) / 2, dof)
-        res = {"test": "welch_t", "statistic": float(t), "p_value": float(p),
-               "p_mannwhitney": float(p_mw), "effect": _cohens_d(a, b), "effect_name": "cohens_d",
-               "diff": diff, "diff_lo": diff - h, "diff_hi": diff + h,
-               f"mean[{groups[0]}]": float(np.mean(a)), f"mean[{groups[1]}]": float(np.mean(b))}
+        res = {
+            "test": "welch_t",
+            "statistic": float(t),
+            "p_value": float(p),
+            "p_mannwhitney": float(p_mw),
+            "effect": _cohens_d(a, b),
+            "effect_name": "cohens_d",
+            "diff": diff,
+            "diff_lo": diff - h,
+            "diff_hi": diff + h,
+            f"mean[{groups[0]}]": float(np.mean(a)),
+            f"mean[{groups[1]}]": float(np.mean(b)),
+        }
     elif numeric and len(groups) > 2:
         samples = [d.loc[d[group] == g, value].to_numpy() for g in groups]
         hstat, p = _ss.kruskal(*samples)
-        res = {"test": "kruskal", "statistic": float(hstat), "p_value": float(p),
-               "effect": float("nan"), "effect_name": "n/a", "n_groups": len(groups)}
+        res = {
+            "test": "kruskal",
+            "statistic": float(hstat),
+            "p_value": float(p),
+            "effect": float("nan"),
+            "effect_name": "n/a",
+            "n_groups": len(groups),
+        }
     else:
         table = pd.crosstab(d[value], d[group])
         chi2, p, dof, _ = _ss.chi2_contingency(table)
         n = table.to_numpy().sum()
         cramers_v = np.sqrt(chi2 / (n * (min(table.shape) - 1)))
-        res = {"test": "chi2", "statistic": float(chi2), "p_value": float(p),
-               "effect": float(cramers_v), "effect_name": "cramers_v", "dof": int(dof)}
+        res = {
+            "test": "chi2",
+            "statistic": float(chi2),
+            "p_value": float(p),
+            "effect": float(cramers_v),
+            "effect_name": "cramers_v",
+            "dof": int(dof),
+        }
 
     res["significant"] = res["p_value"] < (1 - confidence)
     res["verdict"] = (
-        f"significant at {int(confidence*100)}% (p={res['p_value']:.3g})"
+        f"significant at {int(confidence * 100)}% (p={res['p_value']:.3g})"
         if res["significant"]
         else f"not significant (p={res['p_value']:.3g})"
     )

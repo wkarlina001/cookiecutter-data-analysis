@@ -1,8 +1,8 @@
 """Trends over time: resample, rolling, period-over-period, growth, decomposition.
 
-    from {{ cookiecutter.package_name }}.analysis import trends
-    daily = trends.to_timeseries(df, "date", "signups", freq="D")
-    trends.period_over_period(daily.resample("MS").sum())   # month-over-month
+from {{ cookiecutter.package_name }}.analysis import trends
+daily = trends.to_timeseries(df, "date", "signups", freq="D")
+trends.period_over_period(daily.resample("MS").sum())   # month-over-month
 """
 
 from __future__ import annotations
@@ -90,7 +90,9 @@ def decompose(series: pd.Series, period: int, model: str = "additive") -> pd.Dat
     seasonal_by_pos = pd.Series(detrended.to_numpy(), index=pos).groupby(level=0).mean()
     seasonal = pd.Series(seasonal_by_pos.reindex(pos).to_numpy(), index=observed.index)
     seasonal = seasonal - seasonal.mean() if model == "additive" else seasonal / seasonal.mean()
-    resid = (observed - trend - seasonal) if model == "additive" else (observed / (trend * seasonal))
+    resid = (
+        (observed - trend - seasonal) if model == "additive" else (observed / (trend * seasonal))
+    )
     return pd.DataFrame(
         {"observed": observed, "trend": trend, "seasonal": seasonal, "resid": resid}
     )

@@ -1,8 +1,8 @@
 """Fast sanity checks: is there signal, and is the approach sound — in seconds.
 
-    from {{ cookiecutter.package_name }}.models.validate import quick_check, sniff_leakage
-    quick_check(X, y)        # baseline vs a cheap model, right CV auto-chosen
-    sniff_leakage(X, y)      # flag features that are suspiciously predictive
+from {{ cookiecutter.package_name }}.models.validate import quick_check, sniff_leakage
+quick_check(X, y)        # baseline vs a cheap model, right CV auto-chosen
+sniff_leakage(X, y)      # flag features that are suspiciously predictive
 """
 
 from __future__ import annotations
@@ -54,8 +54,11 @@ def _cv(task: str, groups, time_col, n_splits: int):
         return TimeSeriesSplit(n_splits=n_splits)
     if groups is not None:
         return GroupKFold(n_splits=n_splits)
-    return StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=0) if task == "classification" \
+    return (
+        StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=0)
+        if task == "classification"
         else KFold(n_splits=n_splits, shuffle=True, random_state=0)
+    )
 
 
 def quick_check(
@@ -91,19 +94,36 @@ def quick_check(
     rows = []
     for name, est in [("baseline", baseline), ("model", pipe)]:
         scores = cross_val_score(est, X, y, scoring=scoring, cv=cv, groups=groups)
-        rows.append({"estimator": name, "scoring": scoring,
-                     "mean": float(np.mean(scores)), "std": float(np.std(scores))})
+        rows.append(
+            {
+                "estimator": name,
+                "scoring": scoring,
+                "mean": float(np.mean(scores)),
+                "std": float(np.std(scores)),
+            }
+        )
     df = pd.DataFrame(rows)
     df["uplift_vs_baseline"] = df["mean"] - df.loc[df.estimator == "baseline", "mean"].iloc[0]
-    logger.info("quick_check (%s, %s): model=%.4f baseline=%.4f",
-                task, scoring, df.loc[1, "mean"], df.loc[0, "mean"])
+    logger.info(
+        "quick_check (%s, %s): model=%.4f baseline=%.4f",
+        task,
+        scoring,
+        df.loc[1, "mean"],
+        df.loc[0, "mean"],
+    )
 
     if track:
         from {{ cookiecutter.package_name }}.models import tracking
 
         with tracking.start_run(run_name="quick_check"):
-            tracking.log_params({"task": task, "scoring": scoring, "n_splits": n_splits,
-                                 "model": type(model).__name__})
+            tracking.log_params(
+                {
+                    "task": task,
+                    "scoring": scoring,
+                    "n_splits": n_splits,
+                    "model": type(model).__name__,
+                }
+            )
             tracking.log_cv_result(df)
     return df
 
@@ -124,8 +144,11 @@ def sniff_leakage(
     task = task or detect_task(y)
     scoring = _default_scoring(task, y)
     model = _default_model(task)
-    cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=0) if task == "classification" \
+    cv = (
+        StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=0)
+        if task == "classification"
         else KFold(n_splits=n_splits, shuffle=True, random_state=0)
+    )
 
     rows = []
     for col in X.columns:
@@ -136,8 +159,14 @@ def sniff_leakage(
         except Exception as exc:  # noqa: BLE001  -- a bad column shouldn't kill the sniff
             logger.warning("skip %s: %s", col, exc)
             continue
-        rows.append({"feature": col, "solo_score": score, "scoring": scoring,
-                     "suspicious": score >= threshold})
+        rows.append(
+            {
+                "feature": col,
+                "solo_score": score,
+                "scoring": scoring,
+                "suspicious": score >= threshold,
+            }
+        )
     out = pd.DataFrame(rows).sort_values("solo_score", ascending=False).reset_index(drop=True)
     flagged = out[out.suspicious].feature.tolist()
     if flagged:
@@ -172,7 +201,9 @@ def check_drift(train: pd.DataFrame, test: pd.DataFrame, *, psi_warn: float = 0.
     return pd.DataFrame(rows).sort_values("value", ascending=False).reset_index(drop=True)
 
 
-def plot_learning_curve(estimator, X, y, *, scoring: str | None = None, cv: int = 5, save: str | None = None):
+def plot_learning_curve(
+    estimator, X, y, *, scoring: str | None = None, cv: int = 5, save: str | None = None
+):
     """Train vs validation score across training-set sizes — spots over/under-fit fast."""
     import matplotlib.pyplot as plt
     from sklearn.model_selection import learning_curve
@@ -181,8 +212,9 @@ def plot_learning_curve(estimator, X, y, *, scoring: str | None = None, cv: int 
     from {{ cookiecutter.package_name }}.visualization.plots import save_fig
 
     scoring = scoring or _default_scoring(detect_task(y), y)
-    sizes, train, val = learning_curve(estimator, X, y, cv=cv, scoring=scoring,
-                                       train_sizes=np.linspace(0.1, 1.0, 5))
+    sizes, train, val = learning_curve(
+        estimator, X, y, cv=cv, scoring=scoring, train_sizes=np.linspace(0.1, 1.0, 5)
+    )
     fig, ax = plt.subplots(figsize=(6, 4))
     ax.plot(sizes, train.mean(1), "o-", color=CATEGORICAL[0], label="train")
     ax.plot(sizes, val.mean(1), "o-", color=CATEGORICAL[1], label="validation")

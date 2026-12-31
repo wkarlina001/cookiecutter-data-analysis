@@ -26,8 +26,8 @@ CATEGORICAL = [
 
 GREY = "#999999"
 
-SEQUENTIAL_CMAP = "viridis"      # single-hue, perceptually uniform, CVD-safe
-DIVERGING_CMAP = "RdBu_r"        # two hues + neutral midpoint
+SEQUENTIAL_CMAP = "viridis"  # single-hue, perceptually uniform, CVD-safe
+DIVERGING_CMAP = "RdBu_r"  # two hues + neutral midpoint
 
 # Theme surfaces + ink (light / dark).
 LIGHT = {"surface": "#ffffff", "ink": "#1a1a1a", "muted": "#6b6b6b", "grid": "#e0e0e0"}

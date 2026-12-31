@@ -52,10 +52,10 @@ def plot_numeric_distributions(
     nrow = int(np.ceil(len(cols) / ncol))
     fig, axes = plt.subplots(nrow, ncol, figsize=(4 * ncol, 3 * nrow))
     axes = np.atleast_1d(axes).ravel()
-    for ax, col in zip(axes, cols):
+    for ax, col in zip(axes, cols, strict=False):
         ax.hist(df[col].dropna(), bins=bins, color=CATEGORICAL[0])
         ax.set_title(col, fontsize=10)
-    for ax in axes[len(cols):]:
+    for ax in axes[len(cols) :]:
         ax.axis("off")
     fig.suptitle("Numeric distributions")
     _maybe_save(save)
@@ -73,18 +73,21 @@ def plot_categorical_counts(
     nrow = int(np.ceil(len(cols) / ncol))
     fig, axes = plt.subplots(nrow, ncol, figsize=(5 * ncol, 3 * nrow))
     axes = np.atleast_1d(axes).ravel()
-    for ax, col in zip(axes, cols):
+    for ax, col in zip(axes, cols, strict=False):
         vc = df[col].value_counts(dropna=False).head(max_cats)
         ax.barh(vc.index.astype(str)[::-1], vc.values[::-1], color=CATEGORICAL[1])
         ax.set_title(f"{col} (top {min(max_cats, vc.size)})", fontsize=10)
-    for ax in axes[len(cols):]:
+    for ax in axes[len(cols) :]:
         ax.axis("off")
     _maybe_save(save)
     return fig
 
 
 def plot_correlation(
-    df: pd.DataFrame, cols: list[str] | None = None, method: str = "spearman", save: str | None = None
+    df: pd.DataFrame,
+    cols: list[str] | None = None,
+    method: str = "spearman",
+    save: str | None = None,
 ):
     """Correlation heatmap for numeric columns (diverging palette, neutral midpoint)."""
     num = df[cols] if cols else df.select_dtypes("number")
@@ -115,7 +118,7 @@ def plot_target_relationship(
     nrow = int(np.ceil(len(cols) / ncol))
     fig, axes = plt.subplots(nrow, ncol, figsize=(4.5 * ncol, 3.2 * nrow))
     axes = np.atleast_1d(axes).ravel()
-    for ax, col in zip(axes, cols):
+    for ax, col in zip(axes, cols, strict=False):
         is_num = pd.api.types.is_numeric_dtype(df[col])
         if is_class and not is_num:
             rate = df.groupby(col, observed=True)[target].mean().sort_values()
@@ -134,7 +137,7 @@ def plot_target_relationship(
             means = df.groupby(col, observed=True)[target].mean().sort_values()
             ax.barh(means.index.astype(str), means.values, color=CATEGORICAL[2])
         ax.set_title(col, fontsize=10)
-    for ax in axes[len(cols):]:
+    for ax in axes[len(cols) :]:
         ax.axis("off")
     fig.suptitle(f"Features vs target ({target})")
     _maybe_save(save)
