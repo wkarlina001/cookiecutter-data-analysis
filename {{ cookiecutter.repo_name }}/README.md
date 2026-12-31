@@ -102,6 +102,33 @@ from {{ cookiecutter.package_name }}.models.validate import quick_check
 with tracking.start_run(run_name="001-baseline", experiment="{{ cookiecutter.package_name }}"):
     quick_check(X, y, track=True)
 ```
+
+## Serving the model
+
+Turn a trained model into an inference API, via MLflow's model server (needs `pip install -e ".[serve]"`):
+
+```bash
+make train-example   # trains the demo model and registers it in MLflow
+make serve           # local API at http://127.0.0.1:8000
+make docker-serve    # build a Docker image (mlflow build-docker) and run it on :8000
+```
+
+The server exposes `GET /ping` (health) and `POST /invocations` (predict):
+
+```bash
+curl -X POST http://127.0.0.1:8000/invocations \
+  -H 'Content-Type: application/json' \
+  -d '{"dataframe_records": [
+        {"contract_type": "month-to-month", "payment_method": "e-check",
+         "region": "north", "has_internet": "yes", "tenure_months": 3,
+         "monthly_charges": 95.0, "total_charges": 285.0, "num_support_tickets": 4}
+      ]}'
+# -> {"predictions": [1]}
+```
+
+For your own model, register it (`save_model(..., track=True)` then register the run's model,
+or log with `registered_model_name=...`) and point `make serve MODEL=models:/<name>/latest`.
+Need a custom request/response shape or auth instead? Wrap the model in a FastAPI app — ask Claude.
 {% endif %}
 ---
 _Generated from the [cookiecutter-data-analysis](../) template._

@@ -11,10 +11,12 @@ INIT_GIT = "{{ cookiecutter.init_git_repo }}" == "yes"
 MODELLING_ONLY = [
     f"{PKG}/models",
     f"{PKG}/features",
+    f"{PKG}/serve",
     f"{PKG}/visualization/model.py",
     "notebooks/1.0-example-eda.ipynb",
     "tests/test_validate.py",
     "tests/test_tracking.py",
+    "tests/test_serve.py",
     ".claude/agents/feature-engineer.md",
     ".claude/agents/model-builder.md",
     ".claude/commands/new-experiment.md",

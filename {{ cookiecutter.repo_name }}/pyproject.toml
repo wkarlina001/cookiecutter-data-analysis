@@ -50,6 +50,9 @@ viz = ["ydata-profiling>=4.6"]
 validate = ["pandera>=0.20"]
 # Experiment tracking (also auto-added to core deps when include_mlflow=yes):
 track = ["mlflow>=2.0"]
+# Serve a trained model as an inference API (MLflow model server + build-docker).
+# uvicorn + fastapi are MLflow 3.x's scoring server; mlflow alone doesn't pull them.
+serve = ["mlflow>=2.0", "uvicorn>=0.29", "fastapi>=0.110"]
 
 [build-system]
 requires = ["setuptools>=68"]

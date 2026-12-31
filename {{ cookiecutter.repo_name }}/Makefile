@@ -3,8 +3,10 @@ VENV := .venv
 PY := $(VENV)/bin/python
 PIP := $(VENV)/bin/pip
 DATA ?= example.csv
+MODEL ?= models:/{{ cookiecutter.package_name }}-churn/latest
+TRACKING_URI ?= sqlite:///mlflow.db
 
-.PHONY: help setup lint format test check eda profile example-data example-timeseries mlflow-ui clean freeze
+.PHONY: help setup lint format test check eda profile example-data example-timeseries mlflow-ui train-example serve docker-serve clean freeze
 
 help:  ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -45,6 +47,18 @@ example-data:  ## Generate the synthetic churn example into data/raw/
 
 example-timeseries:  ## Generate the synthetic signups time-series into data/raw/
 	$(VENV)/bin/python -m {{ cookiecutter.package_name }}.data.make_dataset timeseries
+
+train-example:  ## Train + register the demo model in MLflow, ready to serve (needs .[serve])
+	$(VENV)/bin/python -m {{ cookiecutter.package_name }}.serve.train_example
+
+serve:  ## Serve the registered model locally on :8000 (MLflow). Override MODEL=... if needed
+	MLFLOW_TRACKING_URI="$${MLFLOW_TRACKING_URI:-$(TRACKING_URI)}" PATH="$(abspath $(VENV))/bin:$$PATH" \
+		$(VENV)/bin/mlflow models serve -m "$(MODEL)" -p 8000 --host 127.0.0.1 --env-manager local
+
+docker-serve:  ## Build a Docker image serving the model and run it on :8000
+	MLFLOW_TRACKING_URI="$${MLFLOW_TRACKING_URI:-$(TRACKING_URI)}" \
+		$(VENV)/bin/mlflow models build-docker -m "$(MODEL)" -n {{ cookiecutter.package_name }}-serve --env-manager local
+	docker run --rm -p 8000:8080 {{ cookiecutter.package_name }}-serve
 
 clean:  ## Remove caches and interim artifacts
 	rm -rf .pytest_cache .ruff_cache .mypy_cache htmlcov .coverage
