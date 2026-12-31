@@ -14,6 +14,7 @@ MODELLING_ONLY = [
     f"{PKG}/visualization/model.py",
     "notebooks/1.0-example-eda.ipynb",
     "tests/test_validate.py",
+    "tests/test_tracking.py",
     ".claude/agents/feature-engineer.md",
     ".claude/agents/model-builder.md",
     ".claude/commands/new-experiment.md",

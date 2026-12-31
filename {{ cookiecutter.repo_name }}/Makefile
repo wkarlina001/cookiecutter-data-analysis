@@ -4,7 +4,7 @@ PY := $(VENV)/bin/python
 PIP := $(VENV)/bin/pip
 DATA ?= example.csv
 
-.PHONY: help setup lint format test check eda profile example-data example-timeseries clean freeze
+.PHONY: help setup lint format test check eda profile example-data example-timeseries mlflow-ui clean freeze
 
 help:  ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -36,6 +36,10 @@ eda:  ## Launch Jupyter Lab
 
 profile:  ## Automated EDA HTML report (needs .[viz]): make profile DATA=example.csv
 	$(VENV)/bin/python -m {{ cookiecutter.package_name }}.data.profile $(DATA)
+
+mlflow-ui:  ## Launch the MLflow tracking UI (needs .[track] or include_mlflow=yes)
+	@$(VENV)/bin/mlflow ui --backend-store-uri "$${MLFLOW_TRACKING_URI:-sqlite:///mlflow.db}" \
+		|| echo "MLflow not installed. Run: $(PIP) install -e \".[track]\""
 
 example-data:  ## Generate the synthetic churn example into data/raw/
 	$(VENV)/bin/python -m {{ cookiecutter.package_name }}.data.make_dataset

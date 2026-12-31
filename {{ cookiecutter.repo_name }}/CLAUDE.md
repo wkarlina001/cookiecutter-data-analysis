@@ -134,6 +134,7 @@ Delegate focused work to these subagents (in `.claude/agents/`):
 - **Leakage detection** — `validate.sniff_leakage(X, y)` flags any feature that predicts the target suspiciously well on its own. Run it whenever results look too good.
 - **Drift** — `validate.check_drift(train, test)` (KS / PSI per column).
 - **Model plots** — `{{ cookiecutter.package_name }}.visualization.model` (ROC/PR, confusion, calibration, residuals, feature importance).
+- **Experiment tracking (optional)** — `{{ cookiecutter.package_name }}.models.tracking`: wrap work in `with tracking.start_run(run_name=..., experiment=...)` and call `log_params` / `log_metrics` / `log_cv_result` / `log_model`; or pass `track=True` to `quick_check` / `save_model`. A no-op unless MLflow is installed (`.[track]` or `include_mlflow=yes`). Browse runs with `make mlflow-ui`.
 {% endif %}
 **Both tracks:**
 - **EDA plots** — `{{ cookiecutter.package_name }}.visualization.eda` (missingness, distributions, categorical counts, correlation, target relationships). Colorblind-safe, auto-saved to `reports/figures/` via `save=`.

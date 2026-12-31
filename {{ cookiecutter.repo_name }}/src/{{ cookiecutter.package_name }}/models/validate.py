@@ -68,11 +68,15 @@ def quick_check(
     groups=None,
     time_col: str | None = None,
     n_splits: int = 5,
+    track: bool = False,
 ) -> pd.DataFrame:
     """Baseline vs a cheap model under a leakage-safe pipeline and the right CV.
 
     Returns a tidy DataFrame (estimator, mean, std, uplift). If the model barely
     beats the baseline, the approach/features likely lack signal.
+
+    Set ``track=True`` to log params and scores to MLflow (a no-op unless MLflow
+    is installed — see ``{{ cookiecutter.package_name }}.models.tracking``).
     """
     task = task or detect_task(y)
     scoring = scoring or _default_scoring(task, y)
@@ -93,6 +97,14 @@ def quick_check(
     df["uplift_vs_baseline"] = df["mean"] - df.loc[df.estimator == "baseline", "mean"].iloc[0]
     logger.info("quick_check (%s, %s): model=%.4f baseline=%.4f",
                 task, scoring, df.loc[1, "mean"], df.loc[0, "mean"])
+
+    if track:
+        from {{ cookiecutter.package_name }}.models import tracking
+
+        with tracking.start_run(run_name="quick_check"):
+            tracking.log_params({"task": task, "scoring": scoring, "n_splits": n_splits,
+                                 "model": type(model).__name__})
+            tracking.log_cv_result(df)
     return df
 
 

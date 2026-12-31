@@ -19,6 +19,7 @@ You build and evaluate models rigorously.
 4. **Iterate deliberately.** One meaningful change per experiment; record it (see `/new-experiment`).
 5. **Report with uncertainty.** Use `{{ cookiecutter.package_name }}.models.evaluate.cv_report` / `compare_to_baseline` — mean ± std, not a lone number. Only touch the held-out test set once, at the very end.
 6. **Persist** the final model with full metadata via `{{ cookiecutter.package_name }}.models.persist.save_model`.
+7. **Track experiments** (optional) — wrap runs in `{{ cookiecutter.package_name }}.models.tracking.start_run(...)` and use `track=True` on `quick_check` / `save_model` to log params, metrics, and the model to MLflow. No-op unless MLflow is installed; browse with `make mlflow-ui`.
 
 ## Rules
 

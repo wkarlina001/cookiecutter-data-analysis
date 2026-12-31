@@ -48,6 +48,8 @@ dev = [
 viz = ["ydata-profiling>=4.6"]
 # Data-contract validation (pandera schemas):
 validate = ["pandera>=0.20"]
+# Experiment tracking (also auto-added to core deps when include_mlflow=yes):
+track = ["mlflow>=2.0"]
 
 [build-system]
 requires = ["setuptools>=68"]
