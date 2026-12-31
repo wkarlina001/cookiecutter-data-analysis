@@ -135,7 +135,7 @@ Delegate focused work to these subagents (in `.claude/agents/`):
 - **Drift** — `validate.check_drift(train, test)` (KS / PSI per column).
 - **Model plots** — `{{ cookiecutter.package_name }}.visualization.model` (ROC/PR, confusion, calibration, residuals, feature importance).
 - **Experiment tracking (optional)** — `{{ cookiecutter.package_name }}.models.tracking`: wrap work in `with tracking.start_run(run_name=..., experiment=...)` and call `log_params` / `log_metrics` / `log_cv_result` / `log_model`; or pass `track=True` to `quick_check` / `save_model`. A no-op unless MLflow is installed (`.[track]` or `include_mlflow=yes`). Browse runs with `make mlflow-ui`.
-- **Serving (optional)** — `make train-example` registers the demo model in MLflow; `make serve` runs an inference API locally (`/invocations`); `make docker-serve` builds and runs a Docker image. Needs `.[serve]`. See `{{ cookiecutter.package_name }}.serve.train_example`. For a custom API shape or auth, wrap the model in FastAPI instead.
+- **Serving (optional)** — `make train-example` saves `models/churn.joblib` and (if MLflow present) registers the model. Two serving paths: **FastAPI** `{{ cookiecutter.package_name }}.serve.app` (custom routes, typed `/predict`, Swagger `/docs`, auth-ready — `make serve-api`, `make docker-build`/`docker-run`, needs `.[serve-api]`) or **MLflow** (`/invocations`, zero code — `make serve`, `make docker-serve`, needs `.[serve]`). Edit `serve/app.py` to change the schema or add endpoints.
 {% endif %}
 **Both tracks:**
 - **EDA plots** — `{{ cookiecutter.package_name }}.visualization.eda` (missingness, distributions, categorical counts, correlation, target relationships). Colorblind-safe, auto-saved to `reports/figures/` via `save=`.

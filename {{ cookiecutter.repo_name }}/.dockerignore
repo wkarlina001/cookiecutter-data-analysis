@@ -1,0 +1,20 @@
+# Keep the image small and the build context clean.
+.venv/
+__pycache__/
+*.py[cod]
+.git/
+.github/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+notebooks/
+reports/
+references/
+data/
+mlruns/
+mlartifacts/
+mlflow.db
+*.ipynb
+.env
+# NOTE: models/ is intentionally NOT ignored — the trained model is baked in.

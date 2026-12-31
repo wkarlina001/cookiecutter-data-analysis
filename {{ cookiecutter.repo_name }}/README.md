@@ -105,30 +105,59 @@ with tracking.start_run(run_name="001-baseline", experiment="{{ cookiecutter.pac
 
 ## Serving the model
 
-Turn a trained model into an inference API, via MLflow's model server (needs `pip install -e ".[serve]"`):
+Turn a trained model into an inference API. `make train-example` trains the demo model
+and makes it servable both ways. Pick the one that fits:
+
+### Option A — Custom FastAPI app (full control)
+
+Typed request/response, your own routes, auth hooks, and interactive docs at `/docs`.
 
 ```bash
-make train-example   # trains the demo model and registers it in MLflow
-make serve           # local API at http://127.0.0.1:8000
-make docker-serve    # build a Docker image (mlflow build-docker) and run it on :8000
+pip install -e ".[serve-api]"
+make train-example   # writes models/churn.joblib
+make serve-api       # http://127.0.0.1:8000  (open /docs to click-test)
+make docker-build && make docker-run   # containerize (uses the Dockerfile)
 ```
 
-The server exposes `GET /ping` (health) and `POST /invocations` (predict):
-
 ```bash
-curl -X POST http://127.0.0.1:8000/invocations \
+curl -X POST http://127.0.0.1:8000/predict \
   -H 'Content-Type: application/json' \
-  -d '{"dataframe_records": [
+  -d '{"records": [
         {"contract_type": "month-to-month", "payment_method": "e-check",
          "region": "north", "has_internet": "yes", "tenure_months": 3,
          "monthly_charges": 95.0, "total_charges": 285.0, "num_support_tickets": 4}
       ]}'
+# -> {"predictions": [1], "probabilities": [0.78]}
+```
+
+Edit `serve/app.py` to change the schema (`CustomerFeatures`), add endpoints, or add auth.
+
+### Option B — MLflow model server (zero code)
+
+MLflow gives you the server; you just register and serve. Standard `/invocations` shape.
+
+```bash
+pip install -e ".[serve]"
+make serve           # http://127.0.0.1:8000 (GET /ping, POST /invocations)
+make docker-serve    # mlflow build-docker + run
+```
+
+```bash
+curl -X POST http://127.0.0.1:8000/invocations \
+  -H 'Content-Type: application/json' \
+  -d '{"dataframe_records": [ { ...same features... } ]}'
 # -> {"predictions": [1]}
 ```
 
-For your own model, register it (`save_model(..., track=True)` then register the run's model,
-or log with `registered_model_name=...`) and point `make serve MODEL=models:/<name>/latest`.
-Need a custom request/response shape or auth instead? Wrap the model in a FastAPI app — ask Claude.
+Point at your own model with `make serve MODEL=models:/<name>/latest`.
+
+| | FastAPI (A) | MLflow (B) |
+|---|---|---|
+| Custom routes / response shape | ✅ | ❌ (`/invocations` only) |
+| Typed validation + Swagger `/docs` | ✅ | ❌ |
+| Auth / middleware | ✅ (add it) | ❌ |
+| Zero code to write | ❌ | ✅ |
+| Model versioning built in | ❌ (use a path) | ✅ (registry) |
 {% endif %}
 ---
 _Generated from the [cookiecutter-data-analysis](../) template._
