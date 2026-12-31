@@ -121,7 +121,7 @@ def generate_timeseries(days: int = 730, seed: int = SEED) -> pd.DataFrame:
     rows = []
     for i, date in enumerate(dates):
         trend = 1 + 0.0009 * i  # slow growth
-        weekly = 0.8 if date.dayofweek >= 5 else 1.08  # weekend dip
+        weekly = 0.8 if date.day_of_week >= 5 else 1.08  # weekend dip
         campaign = 1.25 if i >= days * 0.6 else 1.0  # step-change event
         for ch in channels:
             for region in regions:
