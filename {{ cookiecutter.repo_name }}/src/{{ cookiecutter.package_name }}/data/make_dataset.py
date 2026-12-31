@@ -103,5 +103,52 @@ def write_example(filename: str = DEFAULT_FILENAME, n: int = 2000, seed: int = S
     return path
 
 
+# --- Time-series example (for the analysis / trends track) --------------------
+TS_FILENAME = "signups.csv"
+
+
+def generate_timeseries(days: int = 730, seed: int = SEED) -> pd.DataFrame:
+    """Daily signups & revenue per channel/region, with trend + weekly seasonality.
+
+    Long format (one row per day x channel x region) so it exercises resampling,
+    segmentation, contribution, and significance helpers. Contains an upward trend,
+    a weekend dip, and a step-change 'campaign' partway through.
+    """
+    rng = np.random.default_rng(seed)
+    dates = pd.date_range("2023-01-01", periods=days, freq="D")
+    channels = ["organic", "paid", "referral"]
+    regions = ["north", "south"]
+    base = {"organic": 120, "paid": 80, "referral": 40}
+    rows = []
+    for i, date in enumerate(dates):
+        trend = 1 + 0.0009 * i                      # slow growth
+        weekly = 0.8 if date.dayofweek >= 5 else 1.08  # weekend dip
+        campaign = 1.25 if i >= days * 0.6 else 1.0  # step-change event
+        for ch in channels:
+            for region in regions:
+                reg = 1.1 if region == "north" else 0.9
+                mean = base[ch] * trend * weekly * campaign * reg
+                signups = int(max(0, rng.normal(mean, mean * 0.12)))
+                revenue = round(signups * rng.normal(32, 4), 2)
+                rows.append({"date": date, "channel": ch, "region": region,
+                             "signups": signups, "revenue": revenue})
+    return pd.DataFrame(rows)
+
+
+def write_timeseries_example(filename: str = TS_FILENAME, days: int = 730, seed: int = SEED) -> Path:
+    """Generate the time-series example and write it to data/raw/."""
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    df = generate_timeseries(days=days, seed=seed)
+    path = RAW_DIR / filename
+    df.to_csv(path, index=False)
+    logger.info("Wrote time-series example to %s (%d rows, %d days)", path, len(df), days)
+    return path
+
+
 if __name__ == "__main__":
-    write_example()
+    import sys
+
+    if len(sys.argv) > 1 and sys.argv[1] == "timeseries":
+        write_timeseries_example()
+    else:
+        write_example()

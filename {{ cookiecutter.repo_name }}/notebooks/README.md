@@ -2,10 +2,14 @@
 
 ## Start here
 
-`1.0-example-eda.ipynb` is a runnable demo on a **synthetic** churn dataset — it
-walks through load → profile → target balance → leakage watchlist → baseline-vs-model
-using the package helpers. On first run it generates the data itself (nothing to
-download). Once you have real data, replace it.
+Two runnable demos, one per track — both generate their own synthetic data on first run:
+
+- **`1.0-example-eda.ipynb`** (modelling) — load → profile → target balance → leakage
+  watchlist → baseline-vs-model on a churn dataset.
+- **`2.0-trends-and-insights.ipynb`** (analysis) — trend over time → seasonality
+  decomposition → segments & drivers → significance testing on a daily-signups dataset.
+
+Once you have real data, replace them.
 
 ```bash
 make example-data   # optional: pre-generate data/raw/example.csv

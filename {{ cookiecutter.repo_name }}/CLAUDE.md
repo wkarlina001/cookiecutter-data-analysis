@@ -75,11 +75,19 @@ tests/          pytest tests mirroring src/ layout.
 6. **Evaluate** on a held-out set only once, at the end. Report with uncertainty.
 7. **Communicate** — `/report` turns findings into a stakeholder-ready summary.
 
+## Two Tracks
+
+This template supports both kinds of work. Pick per task; they share structure, config, palette, and reporting.
+
+- **Analysis / insight** — understand and explain: trends, segments, drivers, "is this real?". Tools in `{{ cookiecutter.package_name }}.analysis` + `visualization.trends`. Agent: `trend-analyst`. Commands: `/trends`, `/segment`, `/insight`.
+- **Modelling / prediction** — predict an outcome. Tools in `{{ cookiecutter.package_name }}.models` + `visualization.model`. Agents: `feature-engineer`, `model-builder`. Commands: `/new-experiment`.
+
 ## Specialized Agents
 
 Delegate focused work to these subagents (in `.claude/agents/`):
 
 - **data-explorer** — profiling, EDA, data-quality checks.
+- **trend-analyst** — trends, segmentation, cohorts, significance testing (insight work).
 - **feature-engineer** — designing/implementing feature transforms with leakage checks.
 - **model-builder** — training, tuning, validation, experiment design.
 - **report-writer** — turning results into clear written analysis for stakeholders.
@@ -88,12 +96,22 @@ Delegate focused work to these subagents (in `.claude/agents/`):
 
 - `/init-project` — scaffold a fresh project from this template (rename package, set metadata).
 - `/eda <dataset>` — structured exploratory data analysis.
-- `/new-experiment <name>` — create a tracked experiment entry.
 - `/data-quality <dataset>` — run a data-quality audit.
+- `/trends <dataset>` — trends over time (growth, seasonality, decomposition).
+- `/segment <dataset>` — break a metric down by segment; find what drives a change.
+- `/insight <dataset>` — test whether a difference/relationship is statistically real.
+- `/new-experiment <name>` — create a tracked modelling experiment entry.
 - `/report` — draft a stakeholder report from current findings.
 
 ## Built-in Helpers (use these, don't reinvent)
 
+**Analysis / insight:**
+- **Trends** — `{{ cookiecutter.package_name }}.analysis.trends`: `to_timeseries`, `rolling`, `period_over_period`, `growth_rate`, `cagr`, `decompose` (trend/seasonal/resid). Plot with `visualization.trends`.
+- **Segments & drivers** — `{{ cookiecutter.package_name }}.analysis.segments`: `segment_summary` (share + index vs average), `cohort_retention`, `top_movers` (contribution to a change, sums to 100%).
+- **Significance** — `{{ cookiecutter.package_name }}.analysis.stats`: `compare_groups` (auto t-test/Mann-Whitney/chi-square + effect size), `mean_ci`, `proportion_ci`, `correlation_ci`. Every insight should carry uncertainty.
+- Example data: `make example-timeseries` (daily signups with trend + seasonality).
+
+**Modelling / prediction:**
 - **Fast sanity check** — `{{ cookiecutter.package_name }}.models.validate.quick_check(X, y)` runs a leakage-safe baseline-vs-model under the right CV and returns metrics with uncertainty. Use it to confirm there's signal *before* investing in heavy modelling.
 - **Leakage detection** — `validate.sniff_leakage(X, y)` flags any feature that predicts the target suspiciously well on its own. Run it whenever results look too good.
 - **Drift** — `validate.check_drift(train, test)` (KS / PSI per column).
