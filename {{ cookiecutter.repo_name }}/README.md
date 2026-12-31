@@ -52,6 +52,26 @@ make eda              # launch Jupyter Lab to start exploring
 5. Communicate results (`/report`, the `report-writer` agent).
 
 See `CLAUDE.md` for coding conventions, golden rules, and the full modelling workflow.
+{% if cookiecutter.project_type != "analysis" %}
+## Experiment tracking
 
+Experiments are logged two ways that stay in sync via a shared name:
+
+- **Markdown log** — `/new-experiment <name>` writes a record to `reports/experiments/`
+  (hypothesis, setup, results, decision).
+- **MLflow** (optional) — wrap work in `tracking.start_run(...)` and pass `track=True`
+  to `quick_check` / `save_model` to log params, metrics, and the model. Install with
+  `pip install -e ".[track]"` (or generate with `include_mlflow=yes`); browse with
+  `make mlflow-ui`. Defaults to a local `sqlite:///mlflow.db`; set `MLFLOW_TRACKING_URI`
+  to share runs.
+
+```python
+from {{ cookiecutter.package_name }}.models import tracking
+from {{ cookiecutter.package_name }}.models.validate import quick_check
+
+with tracking.start_run(run_name="001-baseline", experiment="{{ cookiecutter.package_name }}"):
+    quick_check(X, y, track=True)
+```
+{% endif %}
 ---
 _Generated from the [cookiecutter-data-analysis](../) template._

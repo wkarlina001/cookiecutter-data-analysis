@@ -13,6 +13,7 @@ Create a new experiment record for `$ARGUMENTS`.
 
 - **Date:** <today>
 - **Author:** <user>
+- **MLflow run:** `<NNN>-<name>` in experiment `{{ cookiecutter.package_name }}` (if MLflow is installed)
 - **Hypothesis:** What do we expect to improve and why?
 - **Change from previous:** The ONE thing that differs from the last run.
 
@@ -37,4 +38,18 @@ Create a new experiment record for `$ARGUMENTS`.
 - Keep / revert / iterate. Next experiment:
 ```
 
-3. Remind me to change only one meaningful thing per experiment and to record CV spread, not just a point estimate.
+3. Wire the run to MLflow so the markdown log and the tracked run share one name
+   (`<NNN>-<name>`). Run the experiment's work inside:
+
+   ```python
+   from {{ cookiecutter.package_name }}.models import tracking
+   with tracking.start_run(run_name="<NNN>-<name>", experiment="{{ cookiecutter.package_name }}"):
+       quick_check(X, y, track=True)          # logs CV scores
+       # ... train ...
+       save_model(model, "<name>", metadata={...}, track=True)
+   ```
+
+   This is a no-op without MLflow, so it's safe to include regardless. After running,
+   paste the resulting metrics back into the Results table above. Browse runs with `make mlflow-ui`.
+
+4. Remind me to change only one meaningful thing per experiment and to record CV spread, not just a point estimate.
